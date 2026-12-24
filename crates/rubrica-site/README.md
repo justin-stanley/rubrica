@@ -46,7 +46,7 @@ To build a site from a git repository, use the command-line tool
 
 ## Minimum supported Rust version
 
-Rust 1.94.
+Rust 1.95.
 
 ## Licence
 

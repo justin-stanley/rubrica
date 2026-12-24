@@ -13,7 +13,7 @@ categories = ["text-processing", "web-programming"]
 
 [dependencies]
 rubrica-markdown.workspace = true
-chrono.workspace = true
+jiff.workspace = true
 ammonia.workspace = true
 html5ever.workspace = true
 serde.workspace = true

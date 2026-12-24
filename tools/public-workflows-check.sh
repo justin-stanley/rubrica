@@ -157,8 +157,8 @@ target_report=$(ruby -ryaml -e '
 [ -z "$target_report" ] || bad "$target_report"
 
 # 8. The MSRV job overrides rustup's toolchain-file choice.
-grep_status -nE '^      RUSTUP_TOOLCHAIN: "1\.94"$' "$wf/ci.yml"
-[ "$rc" -eq 0 ] || bad 'ci.yml has no RUSTUP_TOOLCHAIN: "1.94" in the MSRV job env'
+grep_status -nE '^      RUSTUP_TOOLCHAIN: "1\.95"$' "$wf/ci.yml"
+[ "$rc" -eq 0 ] || bad 'ci.yml has no RUSTUP_TOOLCHAIN: "1.95" in the MSRV job env'
 grep_status -c 'RUSTUP_TOOLCHAIN' "$wf/ci.yml"
 [ "$out" = 1 ] || bad "RUSTUP_TOOLCHAIN appears $out times in ci.yml, want 1"
 
@@ -1146,7 +1146,7 @@ speed_variant "an unpinned nextest" nextest-version-pinned ci 'NEXTEST_VERSION: 
 speed_variant "no nextest checksum" nextest-sha256-pinned ci 'NEXTEST_SHA256: [0-9a-f]{64}' 'NEXTEST_SHA256: ""'
 speed_variant "an unchecked nextest download" rust-installs-nextest ci '          echo "\$\{NEXTEST_SHA256\}  [^\n]*sha256sum -c -\n' ''
 speed_variant "nextest not required in the Rust job" rust-requires-nextest ci 'RUBRICA_REQUIRE_NEXTEST: "1"' 'RUBRICA_REQUIRE_NEXTEST: "0"'
-speed_variant "nextest not required in the MSRV job" msrv-requires-nextest ci '(RUSTUP_TOOLCHAIN: "1\.94"\n)      # [^\n]*\n      RUBRICA_REQUIRE_NEXTEST: "1"\n' '\1'
+speed_variant "nextest not required in the MSRV job" msrv-requires-nextest ci '(RUSTUP_TOOLCHAIN: "1\.95"\n)      # [^\n]*\n      RUBRICA_REQUIRE_NEXTEST: "1"\n' '\1'
 # shellcheck disable=SC2016
 speed_variant "a gate that runs cargo test" gate-runs-run-tests cish 'TMPDIR="\$test_tmp" scripts/run-tests\.sh' 'TMPDIR="$test_tmp" cargo test --all-features --locked'
 speed_variant "an MSRV job that runs cargo test" msrv-runs-run-tests ci '(        run: \|\n(?:          [^\n]*\n)*?)          scripts/run-tests\.sh\n' "\\1          cargo test --locked --all-features\n"

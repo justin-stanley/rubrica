@@ -39,7 +39,7 @@ repository's `NOTICE` carries the licence text.
 
 ## Minimum supported Rust version
 
-Rust 1.94.
+Rust 1.95.
 
 ## Licence
 

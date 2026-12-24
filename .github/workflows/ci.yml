@@ -166,7 +166,7 @@ jobs:
       # file over whatever is installed; this override is what makes the job
       # test the MSRV. Keep it equal to `rust-version` in Cargo.toml (the first
       # step fails if it drifts).
-      RUSTUP_TOOLCHAIN: "1.94"
+      RUSTUP_TOOLCHAIN: "1.95"
       # scripts/run-tests.sh fails, rather than fall back to `cargo test`, without nextest.
       RUBRICA_REQUIRE_NEXTEST: "1"
     needs: wasm
@@ -183,12 +183,12 @@ jobs:
         run: |
           set -euo pipefail
           declared="$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml)"
-          [ "$declared" = "1.94" ] || { echo "::error::Cargo.toml says rust-version $declared; update this job"; exit 1; }
+          [ "$declared" = "1.95" ] || { echo "::error::Cargo.toml says rust-version $declared; update this job"; exit 1; }
       - uses: dtolnay/rust-toolchain@4be7066ada62dd38de10e7b70166bc74ed198c30 # stable
         with:
-          toolchain: "1.94"
+          toolchain: "1.95"
       - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
-      # The release binary is not built with the MSRV: it asks cargo (the 1.94 one here) to
+      # The release binary is not built with the MSRV: it asks cargo (the 1.95 one here) to
       # build the tests, then runs the binaries cargo built.
       - name: Install cargo-nextest
         run: |
@@ -202,7 +202,7 @@ jobs:
       - name: Build and test on the MSRV
         run: |
           set -euo pipefail
-          rustc --version | grep -F ' 1.94.'
+          rustc --version | grep -F ' 1.95.'
           cargo build --locked --all-features
           scripts/run-tests.sh
 

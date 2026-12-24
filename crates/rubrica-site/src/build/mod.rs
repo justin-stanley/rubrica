@@ -105,22 +105,35 @@ pub struct Commit {
 }
 
 impl Commit {
-    fn datetime(&self) -> chrono::DateTime<chrono::FixedOffset> {
-        let utc = chrono::DateTime::from_timestamp(self.time, 0).unwrap_or_default();
-        // An offset chrono cannot hold (a day or more) is read as UTC.
-        let offset = chrono::FixedOffset::east_opt(self.offset)
-            .unwrap_or_else(|| chrono::FixedOffset::east_opt(0).expect("UTC"));
-        utc.with_timezone(&offset)
+    /// The local time, and the offset it is in. A time jiff cannot hold (past
+    /// the year 9999) is read as the epoch, an offset of a day or more as UTC.
+    fn datetime(&self) -> (jiff::civil::DateTime, i32) {
+        let utc = jiff::Timestamp::from_second(self.time).unwrap_or_default();
+        let seconds = if self.offset.unsigned_abs() < 86_400 {
+            self.offset
+        } else {
+            0
+        };
+        let offset = jiff::tz::Offset::from_seconds(seconds).unwrap_or(jiff::tz::Offset::UTC);
+        (offset.to_datetime(utc), offset.seconds())
     }
 
     /// The time as RFC 3339 in the committer's offset (git's `%cI`).
     pub fn iso(&self) -> String {
-        self.datetime().format("%Y-%m-%dT%H:%M:%S%:z").to_string()
+        let (local, offset) = self.datetime();
+        let sign = if offset < 0 { '-' } else { '+' };
+        let minutes = offset.unsigned_abs() / 60;
+        format!(
+            "{}{sign}{:02}:{:02}",
+            local.strftime("%Y-%m-%dT%H:%M:%S"),
+            minutes / 60,
+            minutes % 60
+        )
     }
 
     /// The date in the committer's offset (`2026-10-25`).
     pub fn date(&self) -> String {
-        self.datetime().format("%Y-%m-%d").to_string()
+        self.datetime().0.strftime("%Y-%m-%d").to_string()
     }
 
     /// The id's first 7 characters.

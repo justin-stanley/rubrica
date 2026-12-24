@@ -82,7 +82,7 @@
 //!
 //! # Minimum supported Rust version
 //!
-//! Rust 1.94. A raise is a minor-version change.
+//! Rust 1.95. A raise is a minor-version change.
 //!
 //! # Licence
 //!

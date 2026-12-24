@@ -15,7 +15,7 @@ exclude = ["fuzz"]
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.94"
+rust-version = "1.95"
 license = "AGPL-3.0-only"
 repository = "https://github.com/justin-stanley/rubrica"
 homepage = "https://github.com/justin-stanley/rubrica"
@@ -31,7 +31,8 @@ rubrica-diagram = { path = "crates/rubrica-diagram", version = ">=0.1.0-0, <0.2.
 # default-features = false: the binary crate (`rubrica`) forwards the `search-wasm` feature.
 rubrica-site = { path = "crates/rubrica-site", version = ">=0.1.0-0, <0.2.0", default-features = false }
 rubrica-wasm-bundle = { path = "crates/rubrica-wasm-bundle", version = ">=0.1.0-0, <0.2.0" }
-chrono = { version = "0.4", default-features = false, features = ["std", "serde"] }
+# Front matter dates, and commit dates in the committer's offset.
+jiff = { version = "1", default-features = false, features = ["std"] }
 clap = { version = "4.6", features = ["derive"] }
 # The sanitizer's final pass, and html5ever (ammonia's own, at its
 # version) for the raw-HTML filter before it and the golden skeleton reducer.
@@ -62,7 +63,7 @@ askama = { version = "0.16", default-features = false, features = ["derive", "st
 # mode) and its history, read-only. No network, no worktree, no index:
 # object and reference reading only. `pack-cache-lru-dynamic`: gix's pack
 # cache (its one dependency, clru, gix already has).
-gix = { version = "0.90", default-features = false, features = ["sha1", "pack-cache-lru-dynamic"] }
+gix = { version = "0.91", default-features = false, features = ["sha1", "pack-cache-lru-dynamic"] }
 # `rubrica build --config`: the site settings file (site/site.toml's shape).
 toml = { version = "1", default-features = false, features = ["parse", "serde", "std"] }
 # rubrica-markdown's parser core (vendored from pulldown-cmark 0.13.6) needs these three.

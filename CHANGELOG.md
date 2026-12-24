@@ -24,6 +24,21 @@ vulnerabilities are named here too (see [SECURITY.md](SECURITY.md)).
 
 ## Unreleased
 
+### Changed
+
+- **Breaking for `rubrica-render`'s callers:** `FrontMatter::date` and `date_created` are
+  `jiff::Timestamp`, not `chrono::DateTime<Utc>`. chrono is unmaintained (RUSTSEC-2026-0543), and
+  jiff was already in the graph through gix. The dates accepted are unchanged, checked against
+  chrono over six million mutated inputs, except that one after 9999-12-30T22:00:00Z is now
+  refused, and a leap second (`:60`) is read as `:59`.
+- The minimum supported Rust version is 1.95, from 1.94: gix 0.91 needs it.
+
+### Fixed
+
+- Dependencies with RustSec advisories: `ammonia` 4.2.7 (RUSTSEC-2026-0716), `serde_json` 1.0.157
+  (RUSTSEC-2026-0649, -0650, -0659) and `url` 2.5.9 (RUSTSEC-2026-0592). gix 0.91 drops `heapless`
+  0.8 (RUSTSEC-2026-0574 to -0582).
+
 ## [0.1.0] - 2026-11-09
 
 ### Added

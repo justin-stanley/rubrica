@@ -48,10 +48,10 @@ fn front_matter_parses_csv_tags_and_list_tags() {
     assert!(fm.published);
     assert_eq!(fm.tags, ["services", "wiki", "identity"]);
     assert_eq!(fm.editor.as_deref(), Some("markdown"));
-    assert_eq!(fm.date.unwrap().to_rfc3339(), "2026-10-25T23:30:00+00:00");
+    assert_eq!(fm.date.unwrap().to_string(), "2026-10-25T23:30:00Z");
     assert_eq!(
-        fm.date_created.unwrap().to_rfc3339(),
-        "2026-06-27T02:27:30.756+00:00"
+        fm.date_created.unwrap().to_string(),
+        "2026-06-27T02:27:30.756Z"
     );
     assert_eq!(fm.redirect_to, None);
     assert_eq!(fm.extra.len(), 1, "unknown keys are kept: {:?}", fm.extra);
@@ -721,4 +721,44 @@ fn an_is_published_wikijs_cannot_store_breaks_a_new_pages_import() {
             FrontMatterFinding::IsPublishedBreaksWikijsImport { line: 4 },
         ]
     );
+}
+
+/// Dates are RFC 3339, no wider: the same shapes as before the move to jiff,
+/// whose own parser accepts more of ISO 8601.
+#[test]
+fn front_matter_dates_are_rfc_3339_only() {
+    let date = |d: &str| {
+        split_front_matter(&format!("---\ntitle: T\ndate: \"{d}\"\n---\n"))
+            .map(|(fm, _, _)| fm.date.unwrap().to_string())
+            .ok()
+    };
+    for (given, read) in [
+        ("2026-10-25T23:30:00Z", "2026-10-25T23:30:00Z"),
+        ("2026-10-25t23:30:00z", "2026-10-25T23:30:00Z"),
+        ("2026-10-25 23:30:00Z", "2026-10-25T23:30:00Z"),
+        ("2026-10-25T23:30:00+02:00", "2026-10-25T21:30:00Z"),
+        ("2026-10-25T23:30:00.5-23:59", "2026-10-26T23:29:00.5Z"),
+        (
+            "2026-10-25T23:30:00.1234567899Z",
+            "2026-10-25T23:30:00.123456789Z",
+        ),
+    ] {
+        assert_eq!(date(given).as_deref(), Some(read), "{given}");
+    }
+    for refused in [
+        "2026-10-25",
+        "2026-10-25T23:30Z",
+        "2026-10-25T23:30:00",
+        "2026-10-25T23:30:00.Z",
+        "2026-10-25T23:30:00+02",
+        "2026-10-25T23:30:00+24:00",
+        "2026-10-25T23:30:00+02:60",
+        "2026-10-25T23:30:00Z[UTC]",
+        "20261025T233000Z",
+        "2026-02-30T00:00:00Z",
+        "2026-10-25T24:00:00Z",
+        "２026-10-25T23:30:00Z",
+    ] {
+        assert_eq!(date(refused), None, "{refused}");
+    }
 }

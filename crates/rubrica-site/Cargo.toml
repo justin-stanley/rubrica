@@ -25,7 +25,7 @@ askama.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 # Commit dates, in the committer's offset.
-chrono.workspace = true
+jiff.workspace = true
 # The search page's wasm bundle (its .wasm and loader), embedded under `_assets/`.
 rubrica-wasm-bundle = { workspace = true, optional = true }
 

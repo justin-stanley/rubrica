@@ -36,7 +36,7 @@ This crate is the command-line tool. The libraries behind it can be used on thei
 
 ## Minimum supported Rust version
 
-Rust 1.94.
+Rust 1.95.
 
 ## Licence
 

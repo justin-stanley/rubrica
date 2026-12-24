@@ -10,7 +10,7 @@
 
 use std::collections::BTreeMap;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use yaml_rust2::parser::{Event, Parser};
 use yaml_rust2::scanner::{Scanner, TScalarStyle, Token, TokenType};
 use yaml_rust2::{ScanError, Yaml, YamlLoader};
@@ -28,9 +28,9 @@ pub struct FrontMatter {
     /// ([`FrontMatterFinding::PublishedIgnoredByWikijs`]).
     pub published: bool,
     /// `date:` (last update, as Wiki.js writes it).
-    pub date: Option<DateTime<Utc>>,
+    pub date: Option<Timestamp>,
     /// `dateCreated:`.
-    pub date_created: Option<DateTime<Utc>>,
+    pub date_created: Option<Timestamp>,
     /// `tags:`, a comma-separated string (all of the corpus, as `a, b, c`)
     /// or a YAML list, trimmed, empty pieces dropped. Wiki.js's import splits
     /// on `", "` exactly (then trims and lowercases), and fails on a list
@@ -694,6 +694,39 @@ fn js_yaml_float(s: &str) -> Option<f64> {
     text.parse::<f64>().ok().map(|v| sign * v)
 }
 
+/// An RFC 3339 date-time: `2026-10-25T23:30:00.000Z`. jiff's own parser takes
+/// more of ISO 8601 (a time without seconds, a `[Zone]` suffix), so the shape is
+/// checked first. Digits past the nanosecond are dropped.
+fn rfc3339(s: &str) -> Option<Timestamp> {
+    let shape = |part: &[u8], pattern: &[u8]| {
+        part.len() == pattern.len()
+            && part.iter().zip(pattern).all(|(b, p)| match p {
+                b'0' => b.is_ascii_digit(),
+                b'T' => matches!(b, b'T' | b't' | b' '),
+                b'+' => matches!(b, b'+' | b'-'),
+                _ => b == p,
+            })
+    };
+    let (date_time, rest) = s.split_at_checked(19)?;
+    if !shape(date_time.as_bytes(), b"0000-00-00T00:00:00") {
+        return None;
+    }
+    let (fraction, zone) = match rest.strip_prefix('.') {
+        None => ("", rest),
+        Some(r) => r.split_at(r.bytes().take_while(u8::is_ascii_digit).count()),
+    };
+    if rest.starts_with('.') && fraction.is_empty() {
+        return None;
+    }
+    let utc = matches!(zone, "Z" | "z");
+    if !utc && !(shape(zone.as_bytes(), b"+00:00") && &zone[1..3] < "24") {
+        return None;
+    }
+    let nanos = &fraction[..fraction.len().min(9)];
+    let dot = if nanos.is_empty() { "" } else { "." };
+    format!("{date_time}{dot}{nanos}{zone}").parse().ok()
+}
+
 fn parse(yaml: &str) -> Result<FrontMatter, FrontMatterError> {
     // Before loading: YamlLoader expands aliases without bound.
     let Scanned {
@@ -749,9 +782,9 @@ fn parse(yaml: &str) -> Result<FrontMatter, FrontMatterError> {
     };
     let date = |key: &str, v: &Yaml| match v {
         Yaml::Null => Ok(None),
-        Yaml::String(s) => DateTime::parse_from_rfc3339(s.trim())
-            .map(|d| Some(d.with_timezone(&Utc)))
-            .map_err(|_| bad(key, "an ISO 8601 date-time")),
+        Yaml::String(s) => rfc3339(s.trim())
+            .map(Some)
+            .ok_or_else(|| bad(key, "an ISO 8601 date-time")),
         _ => Err(bad(key, "an ISO 8601 date-time")),
     };
     for (k, v) in map {

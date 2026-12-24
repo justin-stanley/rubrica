@@ -17,7 +17,7 @@
 [![Coverage](https://img.shields.io/endpoint?url=https://justin-stanley.github.io/rubrica/coverage/badge.json)](https://justin-stanley.github.io/rubrica/coverage/)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/justin-stanley/rubrica/badge)](https://scorecard.dev/viewer/?uri=github.com/justin-stanley/rubrica)
 [![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue.svg)](LICENSE)
-[![MSRV 1.94](https://img.shields.io/badge/MSRV-1.94-orange.svg)](#minimum-supported-rust-version)
+[![MSRV 1.95](https://img.shields.io/badge/MSRV-1.95-orange.svg)](#minimum-supported-rust-version)
 
 </p>
 
@@ -157,7 +157,7 @@ See also [PRIVACY.md](PRIVACY.md).
 
 ## Minimum supported Rust version
 
-Rubrica builds with Rust 1.94 or newer (`rust-version` in `Cargo.toml`). CI tests the MSRV on
+Rubrica builds with Rust 1.95 or newer (`rust-version` in `Cargo.toml`). CI tests the MSRV on
 every change. Development uses the toolchain pinned in `rust-toolchain.toml`.
 
 ## Developing

@@ -1521,3 +1521,37 @@ fn well_known_names_are_reserved() {
         .all(|p| !p.as_str().contains("well-known")));
     assert!(site.pages().keys().any(|p| p.as_str() == "docs/robots.txt"));
 }
+
+/// The committer's offset is kept to the minute, whatever its sign; one of a
+/// day or more, and a time past the year 9999, are read as UTC and the epoch.
+#[test]
+fn a_commits_time_is_shown_in_its_offset() {
+    let at = |time: i64, offset: i32| {
+        let c = Commit {
+            offset,
+            ..commit('a', time, "s")
+        };
+        (c.iso(), c.date())
+    };
+    let shown = |iso: &str, date: &str| (iso.to_owned(), date.to_owned());
+    // 2026-10-25T23:30:00Z.
+    let t = 1_792_971_000;
+    assert_eq!(at(t, 0), shown("2026-10-25T23:30:00+00:00", "2026-10-25"));
+    assert_eq!(
+        at(t, 3600),
+        shown("2026-10-26T00:30:00+01:00", "2026-10-26")
+    );
+    assert_eq!(
+        at(t, -12_600),
+        shown("2026-10-25T20:00:00-03:30", "2026-10-25")
+    );
+    assert_eq!(
+        at(t, 86_400),
+        shown("2026-10-25T23:30:00+00:00", "2026-10-25")
+    );
+    assert_eq!(at(-1, 0), shown("1969-12-31T23:59:59+00:00", "1969-12-31"));
+    assert_eq!(
+        at(i64::MAX, 0),
+        shown("1970-01-01T00:00:00+00:00", "1970-01-01")
+    );
+}
